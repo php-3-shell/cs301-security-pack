@@ -1,0 +1,547 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MUDT Data Control Map (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a security architecture reference for a student team and its reviewers
+   IDEA a transit-authority network map: zones are fare zones, flows are lines, controls are the checkpoints
+   PICTURE the full trust-zone diagram, live: pick a risk, control, flow or component and its path lights up
+   COLOUR white / near-black ground, black ink, signal red for the bridge and for whatever is selected, one grey
+   TYPE Archivo wide 800 for display + Archivo for text
+   LAYOUT title and figure row across the top, diagram with detail panel beside it on wide screens, stacked below 1280px; reference tables after */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#5c5c5c,#a6a6a6);--rule:light-dark(#d8d8d8,#303030);--tint:light-dark(#f2f2f2,#181818);--tint2:light-dark(#e4e4e4,#262626);--card:light-dark(#fff,#121212);--red:light-dark(#e4002b,#ff4b5f);--redt:light-dark(#fde8ec,#3a1219);--ok:light-dark(#111,#f1f1f1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,52px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1480px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:6px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:6px 0}
+.lede{max-width:70ch;color:var(--mut);margin-top:12px}
+.top{border-top:6px solid var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.figs div{padding:12px 14px 4px 0}
+.figs b{display:block;font-size:clamp(30px,3.4vw,42px);font-stretch:112%;font-weight:800;line-height:1}
+.figs span{font-size:14px;color:var(--mut)}
+.figs .hot b{color:var(--red)}
+.pick{display:grid;gap:8px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row>em{font-style:normal;font-size:13px;color:var(--mut);width:70px}
+.chip{font:600 13px/1 Archivo,sans-serif;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:7px 9px;border-radius:2px;cursor:pointer;min-height:32px;white-space:nowrap}
+.chip:hover{background:var(--tint)}
+.chip:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.chip.Critical{border-color:var(--red);color:var(--red)}
+.chip.Critical.on{background:var(--red);color:#fff}
+.chip.Medium{border-color:var(--mut);color:var(--mut)}
+.chip.Medium.on{background:var(--mut);color:var(--bg)}
+.chip.ghost{border-style:dashed}
+.stage{display:grid;gap:20px}
+@media(min-width:1280px){.stage{grid-template-columns:minmax(0,1fr) 340px}}
+.scroll{overflow-x:auto}
+#map svg{display:block;width:100%;min-width:980px;height:auto;font-family:Archivo,sans-serif}
+.zr{stroke:var(--ink);stroke-width:1.4}
+.zt{font-size:16px;font-weight:800;fill:var(--ink)}
+.zs{font-size:13px;fill:var(--mut)}
+.n rect{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+.n text{fill:var(--ink);font-size:15px}
+.n .id{font-size:13px;font-weight:800}
+.n{cursor:pointer}
+.n:hover rect{stroke-width:2.4}
+.n.ct rect{stroke-width:3.2}
+.n.at rect{stroke:var(--red);stroke-width:3.2;fill:var(--redt)}
+.n.at .id{fill:var(--red)}
+.f path{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#ai)}
+.f.bi path{marker-start:url(#ai)}
+.f rect{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.f text{font-size:12px;font-weight:800;fill:var(--ink)}
+.f{cursor:pointer}
+.f.on path{stroke:var(--red);stroke-width:3.2;marker-end:url(#ar)}
+.f.bi.on path{marker-start:url(#ar)}
+.f.on rect{stroke:var(--red);fill:var(--red)}
+.f.on text{fill:#fff}
+.z.on .zr{stroke:var(--red);stroke-width:3.2}
+.dim{opacity:.22}
+.b{display:none}
+.showb .b{display:inline}
+.b path{fill:none;stroke:var(--red);stroke-width:1.6;stroke-dasharray:5 4}
+.b text{font-size:12px;font-weight:700;fill:var(--red)}
+.gw{font-size:13px;font-weight:700;fill:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:12px;vertical-align:-1px;margin-right:6px;border:1.4px solid var(--ink)}
+.legend .l1{background:var(--redt);border:2.6px solid var(--red)}
+.legend .l2{border-width:3px}
+.legend .l3{border:0;border-top:3px solid var(--red);height:0;vertical-align:3px}
+.legend .l4{border:0;border-top:2px dashed var(--red);height:0;vertical-align:3px}
+.legend .l5{background:repeating-linear-gradient(45deg,var(--rule) 0 1px,transparent 1px 6px)}
+.panel{border-top:4px solid var(--ink);padding-top:12px;font-size:15px}
+.panel h3{font-size:22px;margin:4px 0 4px}
+.panel .k{font-size:13px;color:var(--mut);margin-top:12px}
+.panel ul{margin:4px 0;padding-left:18px}
+.panel li{margin:3px 0}
+.tag{display:inline-block;font:700 12px/1 Archivo,sans-serif;padding:4px 6px;border:1px solid var(--ink);border-radius:2px;margin:2px 3px 2px 0;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink)}
+.tag.r{border-color:var(--red);color:var(--red)}
+.tag.p{cursor:default;border-color:var(--rule);color:var(--mut)}
+.sev{font-weight:800;white-space:nowrap}
+.sev.Critical{color:var(--red)}
+.sev.Medium{color:var(--mut)}
+section{border-top:1px solid var(--rule)}
+.cols{display:grid;gap:28px}
+@media(min-width:900px){.cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:800;font-size:13px;border-bottom:2px solid var(--ink);padding:8px 8px 6px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+td.c,th.c{text-align:center}
+.nw{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--redt)}
+tbody tr[data-s]{cursor:pointer}
+tbody tr[data-s]:hover td{background:var(--tint)}
+.mx td,.mx th{padding:5px 4px;text-align:center}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.mx tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.mx tfoot td.lo{color:var(--red)}
+.bars div.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .tr{height:18px;background:var(--tint)}
+.bars .tr i{display:block;height:100%;background:var(--ink)}
+.bars .lo .tr i{background:var(--red)}
+.bars b{font-variant-numeric:tabular-nums;text-align:right}
+.am td{text-align:center;font-weight:800;font-size:15px}
+.am td:first-child{text-align:left;font-weight:400;font-size:14px}
+.am .y{color:var(--ink)}
+.am .x{color:var(--red)}
+.am .q{color:var(--mut)}
+.am .d{color:var(--rule)}
+.am th{font-size:12px;vertical-align:bottom}
+.gate{display:grid;gap:8px;margin-top:8px}
+.gate .g{display:grid;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);align-items:center;gap:0}
+.gate .s{padding:8px 10px;background:var(--tint);font-size:14px}
+.gate .s b{display:block;font-size:15px}
+.gate .w{height:100%;background:var(--red)}
+.gate .o{padding:8px 10px;font-size:14px}
+.gate .o.y{background:var(--ink);color:var(--bg)}
+.gate .o.x{border:2px solid var(--red);color:var(--red);font-weight:700}
+.gaps{counter-reset:g;display:grid;gap:14px;padding:0;margin:12px 0 0;list-style:none}
+@media(min-width:900px){.gaps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gaps li{border-left:4px solid var(--red);padding:2px 0 2px 14px;font-size:15px}
+.gaps li b{display:block;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:700;text-align:left;color:var(--mut)}.row>em{width:100%}}
+</style>
+
+<header class="band top"><div class="in">
+  <h1>MUDT data and control map</h1>
+  <p class="lede">The hybrid AI learning platform from A2-1 to A2-4 in one view: every risk, control, permitted flow, authentication link and authorisation rule, each control mapped to NIST CSF 2.0 subcategories and SP 800-53 Rev. 5. Every risk has at least one control; two of them rest on a single one.</p>
+  <p class="lede"><a href="#s6" style="color:var(--red);font-weight:700">Session 6 requirements ↓</a> checks the A2 artefacts against each definition in CS301 Session 6, Protecting Critical Data Flows.</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band"><div class="in">
+  <div class="pick" id="pick"></div>
+  <div class="stage">
+    <div>
+      <div class="scroll" id="map"></div>
+      <div class="legend"><span><i class="l1"></i>Asset exposed by the selected risk</span><span><i class="l2"></i>Where a control is applied</span><span><i class="l3"></i>Flow involved</span><span><i class="l4"></i>Blocked route</span><span><i class="l5"></i>Untrusted zone</span></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<style>
+.st{font-weight:800;white-space:nowrap}
+.st.no{color:var(--red)}
+.st.pt{color:var(--mut)}
+.st.team{color:var(--mut);font-weight:400}
+</style>
+
+<section class="band" id="s6" style="border-top:6px solid var(--red)"><div class="in">
+  <h2>Session 6 requirements: 2 met, 11 partly met, 2 not yet in the A2 artefacts</h2>
+  <p class="lede">Each row is a definition from CS301 Session 6, “Protecting Critical Data Flows” (Y. Cankaya, MUDT), with the slide number printed on the deck, set against what A2-1 to A2-4 already say on this page. Nothing is added to the design here; “Still open” only names what the lecturer asks for and the artefacts do not yet state. The lecturer’s examples on slides 8 and 18 (AI agent → Metadata API) correspond to <span class="tag" data-s="f:F5">F5</span> on the map.</p>
+  <div class="scroll"><table class="stack">
+  <thead><tr><th>Slide</th><th>Lecturer’s definition</th><th>Already in A2</th><th>Still open</th><th>Status</th></tr></thead><tbody>
+  <tr><td data-l="Slide" class="nw"><b>4</b></td><td data-l="Definition">Trace each critical flow: actor, entry point, identity proof, data transition, decision point, destination. Criticality check: confidentiality + integrity + availability + legal or contractual impact.</td><td data-l="In A2">Flow register F1–F10 with zones, protection and authentication (A2-1, A2-2); data classes allowed across the bridge (A2-4 §2)</td><td data-l="Open">No criticality check per flow; no flow named as the critical one</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>6</b></td><td data-l="Definition">Authentication and authorisation are different controls; authentication success does not imply authorisation.</td><td data-l="In A2">Authentication decisions (A2-1 §3) kept apart from the authorisation matrix; rights checked at the gateway and again in MCP (CC5)</td><td data-l="Open">–</td><td data-l="Status" class="st">Met</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>7</b></td><td data-l="Definition">Interactive users: OpenID Connect Authorization Code Flow with PKCE. The gateway validates issuer, audience, signature and expiry. Explicit failures: invalid signature, wrong audience, expired token, missing MFA claim, replayed authorization code.</td><td data-l="In A2">Single sign-on with MFA at SYS-4; security keys for staff (F2, CTL-03)</td><td data-l="Open">Protocol not named; token checks and failure handling not specified</td><td data-l="Status" class="st no">Not in A2</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>8</b></td><td data-l="Definition">AI agent: short-lived workload identity bound to its runtime and approved use case; managed identity or short-lived client assertion instead of static API keys; token audience restricted to the Metadata API; separate read scopes for profile, enrolment and grades; server-side check of audience, scope, tenant, data category and operation; deny by default when user context or approved purpose is missing.</td><td data-l="In A2">Certificate per agent + 5-minute OAuth2 tokens, no static API keys (CTL-01, CTL-02); token carries agent and user, only that user’s rights apply (CC4); deny by default; grades never cross the bridge (A2-4 §2)</td><td data-l="Open">Audience restriction, per-category scopes and the approved-purpose condition not specified</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>8</b></td><td data-l="Definition">The audit event links user approval, agent identity, policy decision, records returned and correlation ID.</td><td data-l="In A2">Entry with time, client, agent, user pseudonym, source IP, endpoint, decision, record count, token ID (CTL-10)</td><td data-l="Open">User approval and correlation ID</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>12</b></td><td data-l="Definition">Choose the primitive by the property the flow needs: encryption for confidentiality; MACs or authenticated encryption for integrity; signatures and certificates for authenticity; passwords salted and hashed with a slow KDF, not encrypted; encryption does not replace backups or recovery.</td><td data-l="In A2">TLS and mutual TLS (CTL-01); encryption at rest (CTL-09); signed reports (F6); offline backups (CTL-14)</td><td data-l="Open">Password storage not stated; mechanisms not tied to the property they provide</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>13</b></td><td data-l="Definition">In transit: TLS 1.3, validate certificates and service names, mTLS on selected service-to-service paths.</td><td data-l="In A2">TLS 1.3 on every connection with mutual TLS (CTL-01)</td><td data-l="Open">–</td><td data-l="Status" class="st">Met</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>13</b></td><td data-l="Definition">At rest: platform encryption plus application or column-level encryption for highly sensitive fields when justified (e.g. grades or identifiers).</td><td data-l="In A2">Encryption at rest for on-prem databases and cloud storage, keys controlled by MUDT (CTL-09)</td><td data-l="Open">Field-level encryption for grades or identifiers not decided</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>13</b></td><td data-l="Definition">In use: access control, isolation, masking, minimisation. API → cloud LLM: minimise data, encrypt transport, enforce provider retention controls.</td><td data-l="In A2">Field allow-list and pseudonyms (CTL-05); supplier contract with data processing agreement and EU region (CTL-16)</td><td data-l="Open">Provider retention controls not stated</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>14</b></td><td data-l="Definition">Use standardised, reviewed protocols and authenticated encryption (examples: AES-256-GCM, ECDSA/EdDSA signatures, ECDHE in TLS); passwords with salt + Argon2id, scrypt or PBKDF2; never a custom algorithm, nonce scheme or key exchange.</td><td data-l="In A2">TLS 1.3 named</td><td data-l="Open">Algorithms for encryption at rest, signatures and password storage not named</td><td data-l="Status" class="st no">Not in A2</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>15</b></td><td data-l="Definition">Key lifecycle: generate, store (KMS, HSM or protected secret store), use (purpose-bound, no plaintext export), rotate, revoke, recover/destroy. Evidence: KMS policy, key inventory, rotation log, access review, restore test, compromise runbook.</td><td data-l="In A2">Tokens in a secrets vault (CTL-02); MUDT-controlled cloud keys (CTL-09); pseudonymisation key in the on-prem vault, rotated yearly (A2-2 §3); token revocation (CTL-15)</td><td data-l="Open">No lifecycle per key, no key evidence, key recovery not covered</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>16</b></td><td data-l="Definition">Failure modes to avoid: secrets in code, shared credentials, encryption without integrity, nonce/IV reuse, unverified TLS, no key recovery plan.</td><td data-l="In A2">No static keys (CTL-02); one service account per function or tool (CC2, CC6); mutual TLS (CTL-01)</td><td data-l="Open">Integrity of encrypted data, nonce handling and key recovery not addressed</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>17–18</b></td><td data-l="Definition">A CSF label is useful only when linked to a risk, implementation, owner, test and residual risk. Chain: risk scenario → CSF outcome → control design → configuration/test evidence → residual-risk decision.</td><td data-l="In A2">Risk → CSF → control (A2-3, matrix and catalogue above); residual risk for the failure modes listed below</td><td data-l="Open">Owner, test and evidence per control</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>19</b></td><td data-l="Definition">Controls on six layers: physical, network, platform, application, data, people/process. Persona check: student, lecturer, administrator, support engineer, developer, AI agent and third-party provider each need distinct access assumptions.</td><td data-l="In A2">Seven layers from people to platform (below); access defined for students, lecturers, coordinators, administrators and agents</td><td data-l="Open">No physical layer; support engineer, developer and third-party provider not covered</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>20</b></td><td data-l="Definition">Workshop minimum output: 1 flow diagram, 1 auth flow, 1 authz rule, 3 crypto decisions, 3 tests/evidence items (two negative tests and one evidence artefact).</td><td data-l="In A2">Flow diagram (map), authentication decisions, authorisation matrix, crypto decisions in CTL-01, CTL-02, CTL-09</td><td data-l="Open">No negative tests or evidence artefacts</td><td data-l="Status" class="st pt">Partly</td></tr>
+  <tr><td data-l="Slide" class="nw"><b>21</b></td><td data-l="Definition">Exit ticket (flow protected, key decision, crypto evidence still needed and owner). Before Session 7: commit the updated flow, control-matrix row and evidence plan; create traceable Jira subtasks.</td><td data-l="In A2">–</td><td data-l="Open">Done by the team, outside this page</td><td data-l="Status" class="st team">Team action</td></tr>
+  </tbody></table></div>
+
+  <h3>The lecturer’s worked example (slide 18)</h3>
+  <div class="scroll"><table class="stack">
+  <thead><tr><th>Risk / flow</th><th>CSF area</th><th>Control objective</th><th>Implementation</th><th>Evidence</th><th>Residual risk</th></tr></thead><tbody>
+  <tr><td data-l="Risk / flow"><b>Agent retrieves grades</b></td><td data-l="CSF area">PR.AA / PR.DS</td><td data-l="Objective">Only approved agent accesses minimum records</td><td data-l="Implementation">Workload identity; scopes; TLS; field encryption</td><td data-l="Evidence">Negative authz test; TLS config; KMS log</td><td data-l="Residual">Prompt misuse; support bypass; provider access</td></tr>
+  </tbody></table></div>
+  <p class="note">On this map the matching flow is F5. In A2-4 §2 grades never leave Z2, so in this design no agent receives grades.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Nine gaps and inconsistencies the artefacts leave open</h2>
+  <p class="lede">Found by cross-checking A2-1, A2-2, A2-3 and A2-4 against each other. Worth fixing before the v0.1 drafts go to review.</p>
+  <ol class="gaps" id="gaps"></ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Risk register: R1 is held by nine controls, R10 and R12 by one</h2>
+  <p class="lede">Scores and statements from A2-2 §4. Exposed assets and exposure paths are read from each statement and drive the diagram highlight.</p>
+  <div class="scroll"><table class="stack" id="risks"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Risk × control matrix</h2>
+  <p class="lede">From A2-3 "Risk × control". Click a row to show that control on the map.</p>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Control catalogue mapped to CSF 2.0 and SP 800-53 Rev. 5</h2>
+  <p class="lede">CSF function and category are as written in A2-3. Subcategories and 800-53 controls are the mapping added on this page; review them with the team before citing.</p>
+  <div class="scroll"><table class="stack" id="ctl"></table></div>
+  <div class="cols two" style="margin-top:28px">
+    <div><h3>CSF 2.0 functions: Protect carries the design, Govern, Respond and Recover one control each</h3><div class="bars" id="fnbars"></div></div>
+    <div><h3>SP 800-53 families referenced</h3><div class="bars" id="fambars"></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Authorisation: deny by default, checked twice</h2>
+  <p class="lede">Every request is checked at the gateway (may this client call this endpoint?) and again in the MCP service (may this user see this record?). Agent rows are from A2-1 §4; human-role rows are from F3, CTL-13 and the A2-4 endpoints.</p>
+  <div class="scroll"><table class="am" id="authz"></table></div>
+  <p class="note">✓ allowed · ◐ allowed with a condition · ✕ explicitly denied · · not granted, so denied by default</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Access control: who may talk to whom, and how they prove it</h2>
+  <div class="scroll"><table class="stack" id="cc"></table></div>
+  <h3>Authentication decisions (A2-1 §3)</h3>
+  <div class="scroll"><table class="stack" id="dec"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="cols two">
+    <div>
+      <h2>Data that may cross the bridge</h2>
+      <p class="lede">A2-4 §2. Grades, research data, keys and identifying data never leave Z2.</p>
+      <div class="gate" id="gate"></div>
+    </div>
+    <div>
+      <h2>Four endpoints, no list of students</h2>
+      <div class="scroll"><table class="stack" id="ep"></table></div>
+      <p class="note">Hard quota for every client: 500 records per hour, then block and alert (CTL-06, CTL-11). Fixed parameters only, no free query language.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Flow register: ten permitted flows, everything else blocked</h2>
+  <div class="scroll"><table class="stack" id="flows"></table></div>
+  <h3>Blocked by design</h3>
+  <ul id="blocked"></ul>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Defence in depth: seven layers</h2>
+  <div class="scroll"><table class="stack" id="layers"></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="cols two">
+    <div>
+      <h2>Detection</h2>
+      <p>Every gateway and MCP decision writes one entry to the tamper-proof audit log in Z3 (CTL-10): time (UTC), client, agent, user pseudonym, source IP, endpoint, decision, record count, token ID. No personal data and no content.</p>
+      <div class="scroll"><table class="stack" id="alerts"></table></div>
+    </div>
+    <div>
+      <h2>Failure modes</h2>
+      <div class="scroll"><table class="stack" id="fail"></table></div>
+    </div>
+  </div>
+  <h3>Dependencies and single points of failure (A2-2 §3)</h3>
+  <div class="scroll"><table class="stack" id="dep"></table></div>
+</div></section>
+
+<footer class="band" style="border-top:6px solid var(--ink)"><div class="in note">Sources: A2-1 Secure API Authentication, A2-2 Trust Architecture, A2-3 Control Matrix, A2-4 Secure Metadata Transfer (all v0.1, 2026-10-30, team php3shell). All 16 controls are status "Planned". CSF 2.0 subcategories, SP 800-53 Rev. 5 controls, exposed assets and exposure paths were added on this page. Session 6 requirements: CS301 Session 6, “Protecting Critical Data Flows” (Y. Cankaya, MUDT), slide numbers as printed on the deck.</div></footer>
+
+<script>
+{
+const RISKS=[
+['R1','A prompt-injected AI agent leaks its access token or calls MCP tools beyond its purpose, leading to bulk disclosure of student records.',20,'Critical','Z1 Z2 Z3 Z4 Z5',['SYS-10','SYS-11','SYS-9','SYS-5','SYS-1'],['F5','F4','F7']],
+['R3','A student misuses the tutor agent to read other students’ grades because the MCP service does not check the end user’s rights.',16,'Critical','Z2 Z4 Z5',['U1','SYS-11','SYS-5','SYS-2'],['F5','F4','F7']],
+['R4','Stolen lecturer or coordinator credentials (phishing) are used to change grades or official documents.',16,'Critical','Z2 Z3',['U2','U3','SYS-4','SYS-2','SYS-7'],['F1','F2','F3']],
+['R2','An external attacker calls the Metadata API without strong authentication and reads learning metadata or student data.',15,'High','Z1 Z2 Z3 Z4 Z5',['SYS-9','SYS-5'],['F5','F4']],
+['R9','Ransomware encrypts the SIS and grade database and the backups.',15,'High','Z1 Z2 Z3 Z4 Z5',['SYS-1','SYS-2','S18'],['F3','F8']],
+['R5','Personal data beyond the approved metadata crosses into the cloud (over-sharing or wrong classification) and is processed by the LLM provider.',12,'High','Z2 Z4',['SYS-5','SYS-9','SYS-12'],['F4','F5','F6']],
+['R7','A cloud misconfiguration makes cloud storage or the vector DB publicly reachable and submissions or course materials are downloaded.',12,'High','Z1 Z2 Z3 Z5',['SYS-15','SYS-13'],[]],
+['R6','A compromised administrator account is used to change grade data and delete logs.',10,'High','Z2 Z3',['U4','JH','SYS-2','SYS-6'],['F10','F9']],
+['R11','A compromised dependency in the agent framework gives an attacker persistent access to the cloud zone and agent credentials.',10,'High','Z1 Z2 Z3 Z4 Z5',['SYS-10','SYS-11'],['F5']],
+['R8','An agent (faulty or manipulated) floods the gateway and LLM with requests, causing outage and unexpected cost.',9,'Medium','Z1 Z2 Z3 Z4 Z5',['SYS-11','SYS-9','SYS-12'],['F5','CC8']],
+['R10','Personal data written to logs, prompts or chat histories is seen by unauthorised staff or the provider.',9,'Medium','Z3',['SYS-6','SYS-12','SYS-14'],['F9','CC8']],
+['R12','The AI tutor gives wrong information (hallucination) about deadlines, grades or exam content and students act on it.',6,'Medium','Z5',['SYS-11','SYS-12','U1'],['CC8']]
+].map(r=>({id:r[0],s:r[1],sc:r[2],sev:r[3],zones:r[4],at:r[5],path:r[6]}));
+
+const CTL=[
+['CTL-01','TLS 1.3 on every connection; components prove their identity with certificates (mutual TLS)','Technical','Preventive','Protect (PR.DS, PR.AA)','PR.DS-02 PR.AA-03',['SC-8','SC-8(1)','SC-13','IA-3','IA-9','SC-23'],'SYS-9, SYS-5, SYS-10',['SYS-9','SYS-5','SYS-10'],[],['R1','R2'],'US-2.1'],
+['CTL-02','OAuth2 for components and AI agents with 5-minute tokens; no static API keys; tokens kept in a secrets vault and never shown to the AI model','Technical','Preventive','Protect (PR.AA)','PR.AA-01 PR.AA-03',['IA-5','IA-5(7)','IA-9','IA-11','SC-12','AC-12'],'SYS-9, SYS-4, SYS-10, SYS-11',['SYS-9','SYS-4','SYS-10','SYS-11'],[],['R1','R2','R11'],'US-2.1'],
+['CTL-03','MFA for all users; phishing-resistant security keys for staff and admins','Technical','Preventive','Protect (PR.AA)','PR.AA-01 PR.AA-03',['IA-2','IA-2(1)','IA-2(2)','IA-2(8)','IA-5'],'SYS-4',['SYS-4'],[],['R4','R6'],'US-2.1'],
+['CTL-04','Role-based access and least privilege for every user and agent; agent requests carry the user’s identity and are checked for every record','Technical','Preventive','Protect (PR.AA)','PR.AA-05',['AC-2','AC-3','AC-3(7)','AC-6','AC-24'],'SYS-5, SYS-9, SYS-10, SYS-11',['SYS-5','SYS-9','SYS-10','SYS-11'],[],['R1','R3','R11'],'US-2.1'],
+['CTL-05','Data minimisation at the gateway: field allow-list, pseudonymised student IDs, statistics only for groups of 10 or more','Technical','Preventive','Protect (PR.DS)','PR.DS-02 ID.AM-07',['AC-4','SI-12(1)','SI-19','PT-3'],'SYS-9, SYS-5',['SYS-9','SYS-5','KV'],[],['R2','R3','R5'],'US-2.2'],
+['CTL-06','Rate limits and quotas per client and agent (500 records/hour), DDoS protection, cloud budget alerts','Technical','Preventive / Detective','Protect (PR.PS) / Detect','PR.IR-04 DE.CM-01',['SC-5','SC-6'],'SYS-8, SYS-9, Z5',['SYS-8','SYS-9'],['Z5'],['R1','R8'],'US-2.2'],
+['CTL-07','AI agent safeguards: retrieved text is data, never instructions; input/output filtering; human approval for bulk actions; answers from approved sources','Technical','Preventive','Protect (PR.PS)','PR.DS-10 PR.PS-06',['SI-10','SI-15','AC-3(2)'],'SYS-10, SYS-11, SYS-13',['SYS-10','SYS-11','SYS-13'],[],['R1','R12'],'US-2.3'],
+['CTL-08','Network segmentation into trust zones with firewalls; cloud agents may only reach approved destinations (egress allow-list)','Technical','Preventive','Protect (PR.IR)','PR.IR-01',['SC-7','SC-7(5)','SC-7(21)','AC-4(21)','CA-3'],'Z1, Z2, Z3, Z4, Z5',[],['Z1','Z2','Z3','Z4','Z5'],['R1','R2','R9','R11'],'US-2.3'],
+['CTL-09','Encryption at rest: on-prem databases; cloud storage and vector DB with keys controlled by MUDT','Technical','Preventive','Protect (PR.DS)','PR.DS-01',['SC-28','SC-28(1)','SC-12'],'SYS-1, SYS-2, SYS-3, SYS-7, SYS-13, SYS-15',['SYS-1','SYS-2','SYS-3','SYS-7','SYS-13','SYS-15'],[],['R7'],'US-2.2'],
+['CTL-10','Audit logging of every access decision to tamper-proof storage; no personal data in logs','Technical','Detective','Detect (DE.CM)','PR.PS-04 DE.CM-03',['AU-2','AU-3','AU-3(3)','AU-9','AU-9(4)','AU-12'],'SYS-6',['SYS-6'],[],['R1','R4','R6','R10'],'US-2.2'],
+['CTL-11','Monitoring and alerting: unusual volumes, tokens used from new IPs, off-hours admin access','Technical','Detective','Detect (DE.CM, DE.AE)','DE.CM-01 DE.CM-09 DE.AE-02',['SI-4','SI-4(5)','AU-6','AC-2(12)'],'SYS-6, SYS-14',['SYS-6','SYS-14'],[],['R1','R8'],'US-2.2'],
+['CTL-12','Secure configuration and patching: cloud configuration checks (no public storage), regular updates, checked and signed dependencies','Technical','Preventive / Detective','Identify (ID.RA) / Protect (PR.PS)','ID.RA-01 PR.PS-01 PR.PS-02',['CM-2','CM-6','CM-14','SI-2','SI-3','RA-5'],'Z1, Z2, Z3, Z5',[],['Z1','Z2','Z3','Z5'],['R7','R9','R11'],'US-2.3'],
+['CTL-13','Protected admin access (VPN + MFA + jump host, rights only when needed) and four-eyes approval for grade and certificate changes','Technical / Organisational','Preventive / Detective','Protect (PR.AA)','PR.AA-05 PR.AA-03',['AC-5','AC-3(2)','AC-6(5)','AC-17','AC-17(3)','AU-14'],'Z3, SYS-2, SYS-7',['JH','SYS-2','SYS-7'],['Z3'],['R4','R6'],'US-2.3'],
+['CTL-14','Offline, unchangeable backups with regular restore tests','Technical','Corrective','Recover (RC.RP)','PR.DS-11 RC.RP-01 RC.RP-03',['CP-9','CP-9(1)','CP-10','CP-4'],'Z3',['S18'],['Z3'],['R9'],'US-2.3'],
+['CTL-15','Incident response plan: revoke tokens and switch off agents at once (kill-switch); GDPR 72-hour breach notification','Organisational / Technical','Corrective','Respond (RS.MA, RS.MI)','RS.MA-01 RS.MI-01 RS.CO-02',['IR-4','IR-6','IR-8'],'SYS-9, SYS-10, SYS-4',['SYS-9','SYS-10','SYS-4'],[],['R1','R8','R9'],'US-2.3'],
+['CTL-16','Security awareness training and supplier contracts (data processing agreement, EU region)','Organisational','Preventive','Protect (PR.AT) / Govern (GV.SC)','PR.AT-01 PR.AT-02 GV.SC-05',['AT-2','AT-2(3)','SA-4','SA-9','SA-9(5)','SR-6'],'People, suppliers',['U1','U2','U3','U4'],[],['R4','R5'],'US-2.3']
+].map(c=>({id:c[0],t:c[1],type:c[2],fn:c[3],csf:c[4],sub:c[5].split(' '),n53:c[6],where:c[7],wn:c[8],wz:c[9],risks:c[10],story:c[11]}));
+
+const SUB={'GV.SC-05':'Supply-chain security requirements in contracts','ID.AM-07':'Inventories of data and metadata maintained','ID.RA-01':'Vulnerabilities identified and recorded','PR.AA-01':'Identities and credentials managed','PR.AA-03':'Users, services and hardware authenticated','PR.AA-05':'Access permissions enforced with least privilege and separation of duties','PR.AT-01':'Personnel given awareness training','PR.AT-02':'Specialised roles trained','PR.DS-01':'Data at rest protected','PR.DS-02':'Data in transit protected','PR.DS-10':'Data in use protected','PR.DS-11':'Backups created, protected and tested','PR.PS-01':'Configuration management applied','PR.PS-02':'Software maintained commensurate with risk','PR.PS-04':'Log records generated for monitoring','PR.PS-06':'Secure software development practices','PR.IR-01':'Networks protected from unauthorised logical access','PR.IR-04':'Adequate resource capacity','DE.CM-01':'Networks and services monitored','DE.CM-03':'Personnel activity and technology use monitored','DE.CM-09':'Software, runtime and data monitored','DE.AE-02':'Adverse events analysed','RS.MA-01':'Incident response plan executed','RS.MI-01':'Incidents contained','RS.CO-02':'Stakeholders notified','RC.RP-01':'Recovery plan executed','RC.RP-03':'Backup integrity verified before use'};
+const N53={'AC-2':'Account Management','AC-2(12)':'Account Monitoring for Atypical Usage','AC-3':'Access Enforcement','AC-3(2)':'Dual Authorization','AC-3(7)':'Role-based Access Control','AC-4':'Information Flow Enforcement','AC-4(21)':'Physical or Logical Separation of Information Flows','AC-5':'Separation of Duties','AC-6':'Least Privilege','AC-6(5)':'Privileged Accounts','AC-12':'Session Termination','AC-17':'Remote Access','AC-17(3)':'Managed Access Control Points','AC-24':'Access Control Decisions','AT-2':'Literacy Training and Awareness','AT-2(3)':'Social Engineering and Mining','AU-2':'Event Logging','AU-3':'Content of Audit Records','AU-3(3)':'Limit PII Elements','AU-6':'Audit Record Review, Analysis, and Reporting','AU-9':'Protection of Audit Information','AU-9(4)':'Access by Subset of Privileged Users','AU-12':'Audit Record Generation','AU-14':'Session Audit','CA-3':'Information Exchange','CM-2':'Baseline Configuration','CM-6':'Configuration Settings','CM-14':'Signed Components','CP-4':'Contingency Plan Testing','CP-9':'System Backup','CP-9(1)':'Testing for Reliability and Integrity','CP-10':'System Recovery and Reconstitution','IA-2':'Identification and Authentication (Organizational Users)','IA-2(1)':'MFA to Privileged Accounts','IA-2(2)':'MFA to Non-privileged Accounts','IA-2(8)':'Access to Accounts — Replay Resistant','IA-3':'Device Identification and Authentication','IA-5':'Authenticator Management','IA-5(7)':'No Embedded Unencrypted Static Authenticators','IA-9':'Service Identification and Authentication','IA-11':'Re-authentication','IR-4':'Incident Handling','IR-6':'Incident Reporting','IR-8':'Incident Response Plan','PT-3':'PII Processing Purposes','RA-5':'Vulnerability Monitoring and Scanning','SA-4':'Acquisition Process','SA-9':'External System Services','SA-9(5)':'Processing, Storage, and Service Location','SC-5':'Denial-of-service Protection','SC-6':'Resource Availability','SC-7':'Boundary Protection','SC-7(5)':'Deny by Default — Allow by Exception','SC-7(21)':'Isolation of System Components','SC-8':'Transmission Confidentiality and Integrity','SC-8(1)':'Cryptographic Protection','SC-12':'Cryptographic Key Establishment and Management','SC-13':'Cryptographic Protection','SC-23':'Session Authenticity','SC-28':'Protection of Information at Rest','SC-28(1)':'Cryptographic Protection','SI-2':'Flaw Remediation','SI-3':'Malicious Code Protection','SI-4':'System Monitoring','SI-4(5)':'System-generated Alerts','SI-10':'Information Input Validation','SI-12(1)':'Limit PII Elements','SI-15':'Information Output Filtering','SI-19':'De-identification','SR-6':'Supplier Assessments and Reviews'};
+const FAM={AC:'Access Control',AT:'Awareness and Training',AU:'Audit and Accountability',CA:'Assessment and Authorization',CM:'Configuration Management',CP:'Contingency Planning',IA:'Identification and Authentication',IR:'Incident Response',PT:'PII Processing and Transparency',RA:'Risk Assessment',SA:'System and Services Acquisition',SC:'System and Communications Protection',SI:'System and Information Integrity',SR:'Supply Chain Risk Management'};
+
+const ZONES=[
+['Z0','Z0 Internet','untrusted',12,36,168,652,'Untrusted','Student, lecturer, coordinator and admin devices; public Internet.','h'],
+['Z1','Z1 DMZ','semi-trusted',196,36,168,312,'Semi-trusted','Internet-facing web portal and reverse proxy; no data stores.','s'],
+['Z2','Z2 On-prem core','trusted · highest sensitivity',380,36,432,424,'Trusted, highest sensitivity','Student systems, grades, research data, identity, MCP service, sensitive storage.','t'],
+['Z3','Z3 Security & management','trusted · restricted, admins via VPN + MFA only',196,480,616,208,'Trusted, restricted','Audit logging (SIEM), backups, admin jump host. Only admins via VPN + MFA.','t'],
+['Z4','Z4 Bridge','enforcement point',828,36,140,424,'Boundary / enforcement point','Secure API gateway (Metadata API). The only path between on-premises and cloud.','r'],
+['Z5','Z5 Cloud','untrusted',984,36,204,652,'Untrusted','AI orchestrator, agents, LLM inference, vector DB, cloud storage, monitoring, reporting dashboard.','h']
+].map(z=>({id:z[0],n:z[1],sub:z[2],x:z[3],y:z[4],w:z[5],h:z[6],trust:z[7],d:z[8],k:z[9]}));
+
+const NODES=[
+['U1','','Students','Z0',28,100,136,48],['U2','','Lecturers','Z0',28,180,136,48],['U3','','Coordinators','Z0',28,260,136,48],['U4','','Admins','Z0',28,600,136,48],
+['SYS-8','SYS-8','Web portal + WAF','Z1',210,170,140,60],
+['SYS-4','SYS-4','Identity provider','Z2',396,92,196,56],['SYS-1','SYS-1','Student info system','Z2',604,92,196,56],
+['SYS-2','SYS-2','Grade DB','Z2',396,170,196,56],['SYS-3','SYS-3','Research repository','Z2',604,170,196,56],
+['SYS-7','SYS-7','Sensitive data storage','Z2',396,248,196,56],['KV','','Pseudonym key|vault','Z2',396,350,156,56],['SYS-5','SYS-5','MCP service','Z2',604,350,196,56],
+['JH','','Admin jump host|VPN + MFA','Z3',212,600,180,60],['S18','S18','Offline backups','Z3',412,600,180,60],['SYS-6','SYS-6','Audit logging','Z3',612,600,184,60],
+['SYS-9','SYS-9','Metadata API|gateway','Z4',840,320,116,100],
+['SYS-12','SYS-12','LLM inference','Z5',998,92,170,50],['SYS-13','SYS-13','Vector DB','Z5',998,170,170,50],['SYS-10','SYS-10','Agent orchestrator','Z5',998,248,170,50],['SYS-11','SYS-11','AI agents','Z5',998,326,170,50],['SYS-16','SYS-16','Reporting dashboard','Z5',998,404,170,50],['SYS-15','SYS-15','Cloud storage','Z5',998,482,170,50],['SYS-14','SYS-14','Cloud monitoring','Z5',998,560,170,50]
+].map(n=>({id:n[0],lab:n[1],n:n[2],z:n[3],x:n[4],y:n[5],w:n[6],h:n[7]}));
+const NB=Object.fromEntries(NODES.map(n=>[n.id,n]));
+const nm=id=>NB[id]?NB[id].n.replace('|',' '):id;
+
+const FLOWS=[
+['F1','Users → Web portal (SYS-8)','Z0 → Z1','HTTPS (TLS 1.3), web application firewall, DDoS protection',['CTL-06','CTL-12'],'CC1',['U1','U2','U3','SYS-8'],'M164 124H178M164 204H178M164 284H178M178 124V284M178 200H208',178,160,0],
+['F2','Portal → Identity provider (SYS-4)','Z1 → Z2','Single sign-on with MFA; security keys for staff',['CTL-03'],'CC1',['SYS-8','SYS-4'],'M300 170V120H394',300,140,0],
+['F3','Portal → student systems / grades / storage','Z1 → Z2','Mutual TLS, one service account per function, only the user’s own data; four-eyes for grade changes',['CTL-04','CTL-13'],'CC2',['SYS-8','SYS-1','SYS-2','SYS-7'],'M350 200H394',372,182,0],
+['F4','MCP (SYS-5) ↔ Metadata API (SYS-9)','Z2 ↔ Z4','Mutual TLS, allow-listed fields, pseudonyms',['CTL-01','CTL-05'],'CC5',['SYS-5','SYS-9','KV'],'M802 378H838',820,356,1],
+['F5','Agents (SYS-10/11) ↔ Metadata API (SYS-9)','Z5 ↔ Z4','Mutual TLS + 5-minute OAuth2 tokens with the user’s identity, least privilege, rate limits',['CTL-02','CTL-04','CTL-06'],'CC3, CC4',['SYS-10','SYS-11','SYS-9'],'M996 273H977V351M996 351H958',977,312,1],
+['F6','Metadata API → Reporting dashboard (SYS-16)','Z4 → Z5','Signed aggregated reports only',['CTL-05'],'CC7',['SYS-9','SYS-16'],'M956 405H970V429H996',970,452,0],
+['F7','MCP → databases','Z2 internal','Read-only access per tool',['CTL-04'],'CC6',['SYS-5','SYS-3'],'M702 350V228',702,290,0],
+['F8','Core → offline backups','Z2 → Z3','One-way, separate backup account, offline copy',['CTL-14'],'',['SYS-7','S18'],'M572 304V598',572,470,0],
+['F9','All components → audit log (gateway shown)','all → Z3','Write-only, tamper-proof',['CTL-10'],'CC9',['SYS-9','SYS-6'],'M930 420V556H760V598',930,500,0],
+['F10','Admins → jump host','Z0 → Z3','VPN + MFA + jump host, sessions recorded',['CTL-03','CTL-13'],'CC10',['U4','JH'],'M164 624H210',188,600,0],
+['CC8','Agents → LLM / vector DB (not in flow register)','Z5 internal','Cloud identity per workload; private network endpoints; no public access',[],'CC8',['SYS-10','SYS-11','SYS-12','SYS-13'],'M1168 351H1182V117H1170M1182 195H1170',1182,272,0]
+].map(f=>({id:f[0],n:f[1],z:f[2],p:f[3],ctl:f[4],cc:f[5],ends:f[6],d:f[7],lx:f[8],ly:f[9],bi:f[10]}));
+
+const BLOCK=[['Z1 → databases directly','M280 230V276H394',372,276],['Z5 → Z2 directly','M984 444H814',870,444],['Internet → Z3','M60 672H250',188,672]];
+
+const CC=[
+['CC1','User browser → Web portal (SYS-8)','Z0 → Z1','None (untrusted)','HTTPS (TLS 1.3) through a WAF; single sign-on at SYS-4 with MFA'],
+['CC2','Web portal → student systems (SYS-1, 2, 7)','Z1 → Z2','Portal trusted only for the logged-in user’s data','Mutual TLS; one service account per function; user identity passed on and checked'],
+['CC3','AI agents (SYS-10, 11) → Metadata API','Z5 → Z4','Low: cloud is untrusted','Mutual TLS (certificate per agent) + OAuth2 token valid 5 minutes'],
+['CC4','Agent acting for a user → Metadata API','Z5 → Z4','Low; must prove which user it works for','OAuth2 token holds agent and user; only that user’s rights apply'],
+['CC5','Metadata API → MCP service (SYS-5)','Z4 → Z2','Medium: gateway run by MUDT','Mutual TLS; MCP re-checks token, rights and user (no blind trust)'],
+['CC6','MCP service → databases','Z2 internal','High','Read-only per tool; separate service account per tool; no write rights'],
+['CC7','Reporting dashboard (SYS-16) ← Metadata API','Z4 → Z5','Low','OAuth2 token that may only read aggregated reports'],
+['CC8','Agents → AI model / vector DB (SYS-12, 13)','Z5 internal','Low','Cloud identity per workload; private network endpoints; no public access'],
+['CC9','All components → audit logging (SYS-6)','all → Z3','Write-only','TLS; components can write logs but never read or delete them'],
+['CC10','Administrators → servers / cloud console','Z0 → Z3','High privilege','VPN + MFA + admin jump host; admin rights only when needed; sessions recorded']];
+const DEC=[
+['Mutual TLS on every connection between zones (CTL-01)','Both sides prove who they are; unknown callers and eavesdroppers stopped (R2)','Normal TLS only: encrypts but does not identify the caller. IP allow-list only: an IP address is not an identity'],
+['OAuth2 tokens valid 5 minutes; no static API keys (CTL-02)','A stolen token stops working within minutes (R1, R2)','Static API keys: valid for months and shared, which made the EPA-IS-3 incident possible'],
+['Tokens added by the system, never shown to the AI model (CTL-02)','A manipulated AI cannot leak a token it never saw (R1)','Token in the AI’s instructions: prompt injection can make the AI reveal it'],
+['Agent requests carry the user’s identity (CTL-04)','MCP checks the real user’s rights, so a student cannot read others’ grades (R3)','One powerful agent account for everyone: any user could reach any data'],
+['MFA for all users, phishing-resistant keys for staff and admins (CTL-03)','A stolen password alone is not enough (R4, R6)','SMS codes: interceptable by SIM swap and phishing pages']];
+const FAIL=[['Identity provider (SYS-4) unavailable','Fail closed: no new tokens; existing tokens expire within 5 min','AI features unavailable; accepted, on-prem portal still works'],['Certificate expired','Connection refused','Outage; reduced by automatic renewal and expiry alerts'],['Token and certificate stolen together (cloud server taken over)','Attacker can call the API until access is revoked','Capped by narrow rights, 500 records/hour quota and alerts'],['Prompt injection still manipulates an agent','Agent can only use its own narrow rights','Wrong answers or misuse within its rights; accepted with monitoring (R1 residual)'],['Gateway outage','Cloud features unavailable; on-prem continues','Accepted; the on-prem core does not depend on the cloud']];
+const DEP=[['Identity provider SYS-4','Taken over → attacker creates tokens for anyone','In the protected core; admin access only via jump host with MFA; alerts on unusual token creation'],['Metadata API SYS-9','Taken over → allow-list bypassed','MCP checks every token and record again; logs written to Z3, out of reach'],['Cloud zone Z5','Whole zone taken over','Cloud holds only pseudonymised or approved data; no route into Z2; gateway kill-switch'],['Audit log SYS-6','Attacker deletes evidence','Tamper-proof storage, separate admin accounts'],['Backups S18','Ransomware encrypts backups','Offline copy, separate credentials, regular restore tests'],['Pseudonymisation key','Key leaks → pseudonyms traced back','Stays in the on-prem vault, never sent to the cloud, rotated yearly']];
+const LAYERS=[['1 People and suppliers','CTL-16 training, supplier contracts','CTL-13 four-eyes on grade changes','CTL-15 incident response plan'],['2 Identity','CTL-02 short-lived tokens, CTL-03 MFA','CTL-11 alert: token used from new IP','CTL-15 revoke tokens'],['3 Network and zones','CTL-08 segmentation, firewalls, egress allow-list','CTL-11 network anomaly alerts','Isolate zone, block IP'],['4 API gateway','CTL-01 mutual TLS, CTL-05 data allow-list, CTL-06 rate limits','CTL-10 gateway audit log','CTL-15 kill-switch per client'],['5 AI agents','CTL-04 least privilege, CTL-07 agent safeguards','CTL-11 usage monitoring','CTL-15 switch off agent, remove document'],['6 Data','CTL-05 pseudonyms, CTL-09 encryption at rest','CTL-12 configuration checks (no public storage)','CTL-14 restore from offline backup'],['7 Platform and software','CTL-12 patching, signed builds; CTL-13 protected admin access','CTL-12 dependency checks, anti-malware','Rebuild from signed software']];
+const CLASSES=[['Public','Course titles, public module handbook','Yes',1],['Internal','Approved course materials, deadlines','Yes, after lecturer approval for AI use',1],['Confidential, pseudonymised / aggregated','Progress per pseudonym, course statistics (groups ≥ 10)','Yes, allow-listed fields only',1],['Confidential, identifying','Names, e-mail, matriculation number, individual grades, chat history linked to a person','No',0],['Strictly confidential','Grade database, health/disability data, research data, passwords and keys, unreleased exam questions','Never',0]];
+const EPS=[['GET /v1/courses/{courseId}/materials','Approved course materials for AI search','materialId, title, version, approvedForAI','60 / min'],['GET /v1/me/progress','The user’s own progress, for tutoring','pseudoId, courseId, modulesCompleted, nextDeadline','60 / min, own data only'],['GET /v1/courses/{courseId}/analytics','Course statistics for lecturers','courseId, week, activeLearners, avgCompletion (groups ≥ 10)','30 / min'],['GET /v1/reports/{reportId}','Coordinator reports','Aggregated numbers only, digitally signed','10 / min']];
+const ALERTS=[['Unusual volume per client','> 500 records/hour or 3× normal','Bulk data theft as in INC-2026-001'],['Token used from a new IP address','Any','Sign of a stolen token'],['Many denied requests','> 20 in 5 minutes','Probing or a manipulated agent'],['Allow-list blocked a field','Any','Bug or attempt to send too much data (R5)']];
+const AZ_COLS=['Approved course materials','Own progress / own data','Course statistics (≥ 10)','Aggregated reports','Individual grades','Change grades or certificates','Others’ data, student lists','Research data','Write any data','Internet egress'];
+const AZ=[
+['Tutor agent (SYS-11, acts for user)','◐ user’s courses','✓','·','·','✕','✕','✕','·','✕','✕'],
+['Document-search agent','✓','·','·','·','·','·','✕','·','·','✕'],
+['Learning-insights agent (lecturer)','·','·','◐ own courses','·','✕','·','✕','·','·','✕'],
+['Reporting agent (scheduled)','·','·','·','✓','✕','·','✕','·','·','✕'],
+['Reporting dashboard (SYS-16)','✕','✕','✕','✓','✕','✕','✕','✕','✕','✕'],
+['Student (portal, MFA)','·','✓','·','·','◐ own only, portal','·','✕','·','·','·'],
+['Lecturer (portal, security key)','◐ approves for AI','✓','◐ own courses','·','◐ own courses','◐ four-eyes','·','·','·','·'],
+['Coordinator (portal, security key)','·','✓','·','✓','·','◐ four-eyes','·','·','·','·'],
+['Administrator (VPN + MFA + jump host)','·','·','·','·','·','◐ four-eyes','·','·','◐ when needed, recorded','·']];
+const GAPS=[
+['R10 has only a detective control','Personal data in logs, prompts or chat histories is covered by CTL-10 alone. Nothing prevents PII reaching prompts or chat history; consider redaction before the LLM and a retention limit (SI-12, PT-2, AU-3(3) already in CTL-10).'],
+['A2-4 and A2-3 disagree on R10','A2-4 §7 traces "quotas, logging and alerts" to R10 through CTL-06 and CTL-11, but the A2-3 matrix ticks only CTL-10 for R10.'],
+['R5 is missing CTL-11 in the matrix','A2-4 §5 raises an alert when the allow-list blocks a field "(R5)", yet A2-3 maps R5 only to CTL-05 and CTL-16.'],
+['R12 rests on CTL-07 alone','Hallucination about deadlines or grades has no detective or corrective control, for example sampling answers or a "verify in portal" rule for grades and deadlines.'],
+['CC8 has no flow ID and no control','Agents → LLM and vector DB is listed in A2-1 but missing from the A2-2 flow register and every control row. CTL-08 (private endpoints) and CTL-02 (workload identity) would fit.'],
+['F7 points at the research repository','A2-2 draws MCP → SYS-3, but research data must never leave Z2 and no endpoint returns it. The flow most likely targets SYS-1 or the course material store.'],
+['Govern, Respond and Recover are thin','Only CTL-16 sits in Govern (GV.SC); there is no control for roles, policy or access review (GV.RR, GV.PO, AC-1, AC-2(3)). Respond and Recover have one control each.'],
+['IDs and locations are incomplete','Backups are "S18" in a SYS-1–16 scheme; the jump host, key vault and CTL-02 secrets vault have no ID or zone. F9 is drawn from the gateway only, while CC9 says all components log.'],
+['Agents cannot reach the token endpoint, and students have no path to the tutor','CC3 and CC4 say cloud agents get OAuth2 tokens from SYS-4, but SYS-4 is in Z2 and Z5 → Z2 is blocked. A2-1 and A2-2 do not say how agents reach the token endpoint. The register also has no flow from students to the tutor (Z0 → Z5), so how the student’s session reaches the orchestrator is undefined.']];
+
+const $=id=>document.getElementById(id);
+const sevOf=id=>RISKS.find(r=>r.id===id).sev;
+const ctlOfRisk=id=>CTL.filter(c=>c.risks.includes(id)).map(c=>c.id);
+const fnOf=s=>s.slice(0,2);
+const FN={GV:'Govern',ID:'Identify',PR:'Protect',DE:'Detect',RS:'Respond',RC:'Recover'};
+
+/* figures */
+const single=RISKS.filter(r=>ctlOfRisk(r.id).length===1);
+$('figs').innerHTML=[[RISKS.length,'risks, '+RISKS.filter(r=>r.sev==='Critical').length+' critical'],[CTL.length,'controls, all planned'],[FLOWS.length-1,'permitted flows'],[ZONES.length,'trust zones'],[new Set(CTL.flatMap(c=>c.n53)).size,'SP 800-53 controls mapped'],[new Set(CTL.flatMap(c=>c.sub)).size,'CSF 2.0 subcategories'],[single.length,'risks on a single control','hot']].map(f=>`<div class="${f[2]||''}"><b class="num">${f[0]}</b><span>${f[1]}</span></div>`).join('');
+
+/* picker */
+$('pick').innerHTML=
+`<div class="row"><em>Risks</em>${RISKS.map(r=>`<button class="chip ${r.sev}" data-s="r:${r.id}" title="${r.sev} ${r.sc}">${r.id} · ${r.sc}</button>`).join('')}</div>`+
+`<div class="row"><em>Controls</em>${CTL.map(c=>`<button class="chip" data-s="c:${c.id}">${c.id}</button>`).join('')}</div>`+
+`<div class="row"><em>Flows</em>${FLOWS.map(f=>`<button class="chip${f.id==='CC8'?' ghost':''}" data-s="f:${f.id}">${f.id}</button>`).join('')}<button class="chip ghost" id="tb" aria-pressed="false">Show blocked routes</button><button class="chip ghost" data-s="">Clear</button></div>`;
+
+/* diagram */
+const svg=`<svg viewBox="0 0 1200 700" role="img" aria-label="Trust zones, components and permitted flows of the MUDT platform">
+<defs>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" style="stroke:var(--rule)" stroke-width="1.4"/></pattern>
+<marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker>
+</defs>
+${ZONES.map(z=>`<g class="z" data-z="${z.id}"><rect class="zr" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4" style="fill:${z.k==='h'?'url(#hz)':z.k==='r'?'var(--redt)':z.k==='t'?'var(--tint)':'var(--bg)'};${z.k==='r'?'stroke:var(--red);stroke-width:2.6':''}"/><text class="zt" x="${z.x+12}" y="${z.y+22}">${z.n}</text><text class="zs" x="${z.x+12}" y="${z.y+40}">${z.sub.length>30&&z.w<300?z.sub.split(' · ')[0]:z.sub}</text></g>`).join('')}
+${['mutual TLS','OAuth2 · 5 min','field allow-list','pseudonyms','500 records / h','audit to Z3','kill-switch'].map((t,i)=>`<text class="gw" x="840" y="${108+i*20}">${t}</text>`).join('')}
+${BLOCK.map(b=>`<g class="b"><path d="${b[1]}"/><circle cx="${b[2]}" cy="${b[3]}" r="9" style="fill:var(--bg);stroke:var(--red)" stroke-width="1.6"/><text x="${b[2]}" y="${b[3]+4}" text-anchor="middle">✕</text><title>Blocked: ${b[0]}</title></g>`).join('')}
+${FLOWS.map(f=>`<g class="f${f.bi?' bi':''}" data-f="${f.id}" tabindex="0"><path d="${f.d}"/><rect x="${f.lx-(f.id.length>2?19:15)}" y="${f.ly-10}" width="${f.id.length>2?38:30}" height="20" rx="2"/><text x="${f.lx}" y="${f.ly+4}" text-anchor="middle">${f.id}</text><title>${f.id}: ${f.n}</title></g>`).join('')}
+${NODES.map(n=>{const L=n.n.split('|');const cx=n.x+n.w/2;const lines=(n.lab?[[n.lab,'id']]:[]).concat(L.map(t=>[t,'']));const y0=n.y+n.h/2-(lines.length-1)*9+5;return `<g class="n" data-n="${n.id}" tabindex="0"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="3"/>${lines.map((l,i)=>`<text class="${l[1]}" x="${cx}" y="${y0+i*18}" text-anchor="middle">${l[0]}</text>`).join('')}<title>${n.lab?n.lab+' ':''}${n.n.replace('|',' ')}</title></g>`}).join('')}
+</svg>`;
+$('map').innerHTML=svg;
+
+/* selection */
+let sel='r:R1';
+const tagR=id=>`<span class="tag ${sevOf(id)==='Critical'?'r':''}" data-s="r:${id}">${id}</span>`;
+const tagC=id=>`<span class="tag" data-s="c:${id}">${id}</span>`;
+const tagF=id=>`<span class="tag" data-s="f:${id}">${id}</span>`;
+const tagN=id=>`<span class="tag" data-s="n:${id}">${NB[id]&&NB[id].lab?NB[id].lab:nm(id)}</span>`;
+const n53list=c=>`<ul>${c.n53.map(k=>`<li><b>${k}</b> ${N53[k]}</li>`).join('')}</ul>`;
+const sublist=c=>`<ul>${c.sub.map(k=>`<li><b>${k}</b> ${SUB[k]}</li>`).join('')}</ul>`;
+
+function involved(s){
+  const o={at:new Set,ct:new Set,fl:new Set,zn:new Set};
+  if(!s)return o;
+  const [k,id]=s.split(':');
+  if(k==='r'){const r=RISKS.find(x=>x.id===id);r.at.forEach(a=>o.at.add(a));r.path.forEach(f=>o.fl.add(f));ctlOfRisk(id).forEach(cid=>CTL.find(c=>c.id===cid).wn.forEach(n=>o.ct.add(n)));}
+  if(k==='c'){const c=CTL.find(x=>x.id===id);c.wn.forEach(n=>o.ct.add(n));c.wz.forEach(z=>o.zn.add(z));FLOWS.filter(f=>f.ctl.includes(id)).forEach(f=>o.fl.add(f.id));}
+  if(k==='f'){const f=FLOWS.find(x=>x.id===id);f.ends.forEach(n=>o.ct.add(n));o.fl.add(id);}
+  if(k==='n'){o.ct.add(id);FLOWS.filter(f=>f.ends.includes(id)).forEach(f=>o.fl.add(f.id));}
+  return o;
+}
+function panel(s){
+  if(!s)return `<div class="k">Nothing selected</div><h3>Pick a risk, control, flow or component</h3><p>Click any chip above or any box on the map. The map then lights up the assets a risk exposes, where each control sits and which flows are involved.</p>`;
+  const [k,id]=s.split(':');
+  if(k==='r'){const r=RISKS.find(x=>x.id===id);const cs=ctlOfRisk(id);const fns=[...new Set(cs.flatMap(c=>CTL.find(x=>x.id===c).sub.map(fnOf)))];
+    return `<div class="k">Risk · score ${r.sc} · <span class="sev ${r.sev}">${r.sev}</span></div><h3>${r.id}</h3><p>${r.s}</p>
+    <div class="k">Reduced by ${cs.length} control${cs.length>1?'s':''}</div><div>${cs.map(tagC).join('')}</div>
+    <div class="k">CSF 2.0 functions covered</div><div>${Object.keys(FN).map(f=>`<span class="tag ${fns.includes(f)?'':'p'}" style="cursor:default">${FN[f]}${fns.includes(f)?'':' –'}</span>`).join('')}</div>
+    <div class="k">Assets exposed</div><div>${r.at.map(tagN).join('')}</div>
+    <div class="k">Exposure path</div><div>${r.path.length?r.path.map(tagF).join(''):'No flow: direct exposure of cloud storage to the Internet'}</div>
+    <div class="k">Zones enforcing (A2-2)</div><p>${r.zones}</p>
+    <div class="k">SP 800-53 controls behind it</div><p>${[...new Set(cs.flatMap(c=>CTL.find(x=>x.id===c).n53))].join(', ')}</p>`;}
+  if(k==='c'){const c=CTL.find(x=>x.id===id);const fl=FLOWS.filter(f=>f.ctl.includes(id));
+    return `<div class="k">Control · ${c.type} · ${c.fn} · ${c.story} · Planned</div><h3>${c.id}</h3><p>${c.t}</p>
+    <div class="k">Reduces</div><div>${c.risks.map(tagR).join('')}</div>
+    <div class="k">Applied at</div><p>${c.where}</p>
+    <div class="k">Flows</div><div>${fl.length?fl.map(f=>tagF(f.id)).join(''):'Not named in the flow register'}</div>
+    <div class="k">CSF 2.0 · A2-3: ${c.csf}</div>${sublist(c)}
+    <div class="k">NIST SP 800-53 Rev. 5</div>${n53list(c)}`;}
+  if(k==='f'){const f=FLOWS.find(x=>x.id===id);const cc=CC.filter(x=>f.cc.split(', ').includes(x[0]));const rs=RISKS.filter(r=>r.path.includes(id));
+    return `<div class="k">${id==='CC8'?'Connection':'Permitted flow'} · ${f.z}</div><h3>${f.id}</h3><p>${f.n}</p>
+    <div class="k">Protection</div><p>${f.p}</p>
+    <div class="k">Controls</div><div>${f.ctl.length?f.ctl.map(tagC).join(''):'<span class="sev Critical">None mapped</span>'}</div>
+    ${cc.map(x=>`<div class="k">Authentication · ${x[0]} · trust: ${x[3]}</div><p>${x[4]}</p>`).join('')}
+    <div class="k">Risks using this path</div><div>${rs.length?rs.map(r=>tagR(r.id)).join(''):'None'}</div>`;}
+  if(k==='n'){const n=NB[id];const z=ZONES.find(x=>x.id===n.z);const cs=CTL.filter(c=>c.wn.includes(id)||c.wz.includes(n.z));const rs=RISKS.filter(r=>r.at.includes(id));const fl=FLOWS.filter(f=>f.ends.includes(id));
+    return `<div class="k">Component · ${z.n} · ${z.trust}</div><h3>${n.lab||''} ${nm(id)}</h3><p>${z.d}</p>
+    <div class="k">Controls applied (${cs.length})</div><div>${cs.map(c=>tagC(c.id)).join('')||'None'}</div>
+    <div class="k">Risks exposing it</div><div>${rs.map(r=>tagR(r.id)).join('')||'None'}</div>
+    <div class="k">Flows</div><div>${fl.map(f=>tagF(f.id)).join('')||'None'}</div>`;}
+  return '';
+}
+function apply(){
+  const o=involved(sel);const any=!!sel;
+  document.querySelectorAll('#map .n').forEach(g=>{const id=g.dataset.n;const inZ=o.zn.has(NB[id].z);g.classList.toggle('at',o.at.has(id));g.classList.toggle('ct',o.ct.has(id)&&!o.at.has(id));g.classList.toggle('dim',any&&!o.at.has(id)&&!o.ct.has(id)&&!inZ);});
+  document.querySelectorAll('#map .f').forEach(g=>{const on=o.fl.has(g.dataset.f);g.classList.toggle('on',on);g.classList.toggle('dim',any&&!on);});
+  document.querySelectorAll('#map .z').forEach(g=>g.classList.toggle('on',o.zn.has(g.dataset.z)));
+  document.querySelectorAll('#pick .chip[data-s]').forEach(b=>{b.classList.toggle('on',!!sel&&b.dataset.s===sel);b.setAttribute('aria-pressed',b.dataset.s===sel)});
+  document.querySelectorAll('tr[data-s]').forEach(t=>t.classList.toggle('sel',t.dataset.s===sel));
+  $('panel').innerHTML=panel(sel);
+}
+function choose(s,scroll){sel=s;apply();if(scroll)$('pick').scrollIntoView({behavior:'smooth',block:'start'});}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t){choose(t.dataset.s,!!t.closest('table'));return;}const n=e.target.closest('#map .n');if(n){choose('n:'+n.dataset.n);return;}const f=e.target.closest('#map .f');if(f)choose('f:'+f.dataset.f);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest&&e.target.closest('#map .n,#map .f');if(!n)return;e.preventDefault();choose(n.dataset.n?'n:'+n.dataset.n:'f:'+n.dataset.f);});
+$('tb').addEventListener('click',e=>{e.stopPropagation();const on=$('map').classList.toggle('showb');$('tb').classList.toggle('on',on);$('tb').setAttribute('aria-pressed',on);$('tb').textContent=on?'Hide blocked routes':'Show blocked routes';});
+
+/* gaps */
+$('gaps').innerHTML=GAPS.map(g=>`<li><b>${g[0]}</b>${g[1]}</li>`).join('');
+
+/* risk table */
+$('risks').innerHTML=`<thead><tr><th>ID</th><th>Risk</th><th class="c">Score</th><th>Level</th><th>Controls</th><th>CSF functions</th><th>Zones</th></tr></thead><tbody>${RISKS.map(r=>{const cs=ctlOfRisk(r.id);const fns=[...new Set(cs.flatMap(c=>CTL.find(x=>x.id===c).sub.map(fnOf)))];return `<tr data-s="r:${r.id}"><td data-l="ID"><b>${r.id}</b></td><td data-l="Risk">${r.s}</td><td data-l="Score" class="c num"><b>${r.sc}</b></td><td data-l="Level"><span class="sev ${r.sev}">${r.sev}</span></td><td data-l="Controls" class="${cs.length<2?'sev Critical':''}">${cs.join(', ')}</td><td data-l="CSF">${Object.keys(FN).filter(f=>fns.includes(f)).map(f=>FN[f]).join(', ')}</td><td data-l="Zones" class="nw">${r.zones}</td></tr>`}).join('')}</tbody>`;
+
+/* matrix */
+const RIDS=RISKS.map(r=>r.id).sort((a,b)=>+a.slice(1)-+b.slice(1));
+$('mx').innerHTML=`<thead><tr><th>Control</th><th>CSF</th>${RIDS.map(r=>`<th class="c" style="${sevOf(r)==='Critical'?'color:var(--red)':''}">${r}</th>`).join('')}<th class="c">#</th></tr></thead><tbody>${CTL.map(c=>`<tr data-s="c:${c.id}"><td class="nw"><b>${c.id}</b></td><td class="nw">${[...new Set(c.sub.map(fnOf))].join(' ')}</td>${RIDS.map(r=>`<td>${c.risks.includes(r)?'<span class="dot" title="'+c.id+' reduces '+r+'"></span>':''}</td>`).join('')}<td class="num">${c.risks.length}</td></tr>`).join('')}</tbody><tfoot><tr><td>Controls per risk</td><td></td>${RIDS.map(r=>{const n=ctlOfRisk(r).length;return `<td class="num ${n<2?'lo':''}">${n}</td>`}).join('')}<td></td></tr></tfoot>`;
+
+/* control catalogue */
+$('ctl').innerHTML=`<thead><tr><th>ID</th><th>Control</th><th>Type · function</th><th>CSF 2.0</th><th>SP 800-53 Rev. 5</th><th>Where</th><th>Risks</th></tr></thead><tbody>${CTL.map(c=>`<tr data-s="c:${c.id}"><td data-l="ID" class="nw"><b>${c.id}</b></td><td data-l="Control">${c.t}</td><td data-l="Type">${c.type}<br><span class="note">${c.fn}</span></td><td data-l="CSF 2.0"><span class="note">${c.csf}</span><br>${c.sub.map(s=>`<span class="nw" title="${SUB[s]}">${s}</span>`).join(', ')}</td><td data-l="800-53">${c.n53.map(k=>`<span class="nw" title="${N53[k]}">${k}</span>`).join(', ')}</td><td data-l="Where">${c.where}</td><td data-l="Risks">${c.risks.join(', ')}</td></tr>`).join('')}</tbody>`;
+
+/* coverage bars */
+const fnCount=Object.keys(FN).map(f=>[FN[f],CTL.filter(c=>c.sub.some(s=>fnOf(s)===f)).length]);
+const fmax=Math.max(...fnCount.map(x=>x[1]));
+$('fnbars').innerHTML=fnCount.map(x=>`<div class="br ${x[1]<2?'lo':''}"><span>${x[0]}</span><span class="tr"><i style="width:${x[1]/fmax*100}%"></i></span><b>${x[1]}</b></div>`).join('')+`<p class="note">Controls with at least one subcategory in each function. Red: one control or fewer.</p>`;
+const famCount={};CTL.forEach(c=>c.n53.forEach(k=>{const f=k.split('-')[0];famCount[f]=(famCount[f]||0)+1;}));
+const fam=Object.entries(famCount).sort((a,b)=>b[1]-a[1]);const famMax=fam[0][1];
+$('fambars').innerHTML=fam.map(x=>`<div class="br"><span title="${FAM[x[0]]}">${x[0]} <span class="note">${FAM[x[0]].split(' ')[0]}</span></span><span class="tr"><i style="width:${x[1]/famMax*100}%"></i></span><b>${x[1]}</b></div>`).join('')+`<p class="note">Number of 800-53 controls and enhancements referenced per family, ${fam.length} families.</p>`;
+
+/* authz */
+const cls=v=>v.startsWith('✓')?'y':v.startsWith('✕')?'x':v.startsWith('◐')?'q':'d';
+$('authz').innerHTML=`<thead><tr><th>Client or role</th>${AZ_COLS.map(c=>`<th class="c">${c}</th>`).join('')}</tr></thead><tbody>${AZ.map((r,i)=>`<tr${i===5?' style="border-top:2px solid var(--ink)"':''}><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${cls(v)}" title="${v}">${v.length>1?`${v[0]}<br><span class="note" style="font-weight:400">${v.slice(2)}</span>`:v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+/* cc + decisions */
+$('cc').innerHTML=`<thead><tr><th>ID</th><th>Communication</th><th>Zones</th><th>Trust</th><th>Authentication</th><th>Flow</th></tr></thead><tbody>${CC.map(c=>{const f=FLOWS.find(x=>x.cc.split(', ').includes(c[0]));return `<tr data-s="${f?'f:'+f.id:''}"><td data-l="ID" class="nw"><b>${c[0]}</b></td><td data-l="Communication">${c[1]}</td><td data-l="Zones" class="nw">${c[2]}</td><td data-l="Trust">${c[3]}</td><td data-l="Authentication">${c[4]}</td><td data-l="Flow">${FLOWS.filter(x=>x.cc.split(', ').includes(c[0])).map(x=>x.id).join(', ')}</td></tr>`}).join('')}</tbody>`;
+$('dec').innerHTML=`<thead><tr><th>Decision</th><th>Risk reduced</th><th>Rejected alternative</th></tr></thead><tbody>${DEC.map(d=>`<tr><td data-l="Decision"><b>${d[0]}</b></td><td data-l="Why">${d[1]}</td><td data-l="Rejected">${d[2]}</td></tr>`).join('')}</tbody>`;
+
+/* data gate + endpoints */
+$('gate').innerHTML=`<div class="g note"><span>On-prem Z2</span><span></span><span style="padding-left:10px">Cloud Z5, through SYS-9</span></div>`+CLASSES.map(c=>`<div class="g"><div class="s"><b>${c[0]}</b>${c[1]}</div><div class="w"></div><div class="o ${c[3]?'y':'x'}">${c[3]?'→ ':'✕ '}${c[2]}</div></div>`).join('');
+$('ep').innerHTML=`<thead><tr><th>Endpoint</th><th>Purpose</th><th>Returned fields</th><th>Limit</th></tr></thead><tbody>${EPS.map(e=>`<tr><td data-l="Endpoint"><code>${e[0]}</code></td><td data-l="Purpose">${e[1]}</td><td data-l="Fields"><code>${e[2]}</code></td><td data-l="Limit" class="nw">${e[3]}</td></tr>`).join('')}</tbody>`;
+
+/* flows */
+$('flows').innerHTML=`<thead><tr><th>ID</th><th>Flow</th><th>Zones</th><th>Protection</th><th>Controls</th><th>Auth</th></tr></thead><tbody>${FLOWS.map(f=>`<tr data-s="f:${f.id}"><td data-l="ID" class="nw"><b>${f.id}</b></td><td data-l="Flow">${f.n}</td><td data-l="Zones" class="nw">${f.z}</td><td data-l="Protection">${f.p}</td><td data-l="Controls" class="${f.ctl.length?'':'sev Critical'}">${f.ctl.join(', ')||'none'}</td><td data-l="Auth" class="nw">${f.cc||'–'}</td></tr>`).join('')}</tbody>`;
+$('blocked').innerHTML=['Z1 → databases directly','Z5 → Z2 directly','Internet → Z3','Cloud agents → any destination not on the egress allow-list (CTL-08)','Any flow carrying grades (SYS-2) or research data (SYS-3) out of Z2'].map(b=>`<li>${b}</li>`).join('');
+
+/* layers, alerts, failures */
+$('layers').innerHTML=`<thead><tr><th>Layer</th><th>Preventive</th><th>Detective</th><th>Corrective</th></tr></thead><tbody>${LAYERS.map(l=>`<tr><td data-l="Layer"><b>${l[0]}</b></td><td data-l="Preventive">${l[1]}</td><td data-l="Detective">${l[2]}</td><td data-l="Corrective">${l[3]}</td></tr>`).join('')}</tbody>`;
+$('alerts').innerHTML=`<thead><tr><th>Alert (CTL-11)</th><th>Threshold</th><th>Why</th></tr></thead><tbody>${ALERTS.map(a=>`<tr><td data-l="Alert"><b>${a[0]}</b></td><td data-l="Threshold">${a[1]}</td><td data-l="Why">${a[2]}</td></tr>`).join('')}</tbody>`;
+$('fail').innerHTML=`<thead><tr><th>Failure</th><th>Behaviour</th><th>Residual risk</th></tr></thead><tbody>${FAIL.map(a=>`<tr><td data-l="Failure"><b>${a[0]}</b></td><td data-l="Behaviour">${a[1]}</td><td data-l="Residual">${a[2]}</td></tr>`).join('')}</tbody>`;
+$('dep').innerHTML=`<thead><tr><th>Dependency</th><th>Failure path</th><th>Containment</th></tr></thead><tbody>${DEP.map(a=>`<tr><td data-l="Dependency"><b>${a[0]}</b></td><td data-l="Failure path">${a[1]}</td><td data-l="Containment">${a[2]}</td></tr>`).join('')}</tbody>`;
+
+apply();
+}
+</script>
+
+</body></html>
