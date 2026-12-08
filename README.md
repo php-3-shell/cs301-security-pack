@@ -15,9 +15,9 @@ All IDs are shared across files: assets `E1–E11`/`S1–S22`, components `SYS-1
 | EPA-IS-1 · US-1.1 Identify critical assets | 5 | `EPA-IS-1/A1-1_Risk_Concept_Map.docx`, `EPA-IS-1/A1-2_Asset_Register.xlsx` | Efe | Egon | Review |
 | EPA-IS-1 · US-1.2 Threats and attack paths | 8 | `EPA-IS-1/A1-4_Threat_Model.docx` | Vesanja | Efe | Review |
 | EPA-IS-1 · US-1.3 Prioritise risks | 8 | `EPA-IS-1/A1-3_Risk_Register.xlsx` | Egon | Vesanja | Review |
-| EPA-IS-2 · US-2.1 Authenticate component communication | 8 | `EPA-IS-2/A2-1_Secure_API_Authentication.docx` | Vesanja | Efe | Review |
-| EPA-IS-2 · US-2.2 Secure metadata transfer | 8 | `EPA-IS-2/A2-4_Secure_Metadata_Transfer.docx` | Egon | Vesanja | Review |
-| EPA-IS-2 · US-2.3 Trust zones and layered architecture | 13 | `EPA-IS-2/A2-2_Trust_Architecture.docx`, `EPA-IS-2/A2-3_Control_Matrix.xlsx` | Efe | Egon | Review |
+| EPA-IS-2 · US-2.1 Authenticate component communication | 8 | `EPA-IS-2/A2-1_Secure_API_Authentication.docx` | Vesanja | Efe | Accepted (PR #3) |
+| EPA-IS-2 · US-2.2 Secure metadata transfer | 8 | `EPA-IS-2/A2-4_Secure_Metadata_Transfer.docx` | Egon | Vesanja | Accepted (PR #1) |
+| EPA-IS-2 · US-2.3 Trust zones and layered architecture | 13 | `EPA-IS-2/A2-2_Trust_Architecture.docx`, `EPA-IS-2/A2-3_Control_Matrix.xlsx` | Efe | Egon | Accepted (PR #4) |
 | EPA-IS-3 · US-3.1 Reconstruct attack timeline | 8 | `EPA-IS-3/A3-1_Incident_Timeline.xlsx` | Vesanja | Efe | Review |
 | EPA-IS-3 · US-3.2 Determine root causes | 8 | `EPA-IS-3/A3-2_Root_Cause_Review.docx` | Egon | Vesanja | Review |
 | EPA-IS-3 · US-3.3 Recommend corrective actions | 5 | `EPA-IS-3/A3-3_Remediation_Roadmap.xlsx` | Efe | Egon | Review |
@@ -49,7 +49,7 @@ After merging, write the short SHA / PR number into the task table and contribut
 - [ ] Each reviewer checks their assigned stories (see table), then everyone commits their own tasks using the workflow above.
 - [ ] Complete the sprint retrospective table at each sprint review.
 - [x] Epic 2 revised after Sessions 5–7 (v0.2, 2026-12-07): control map, negative tests, OIDC + PKCE and token validation, crypto and key management, physical layer, flows F11–F14.
-- [ ] Each EPA-IS-2 owner reviews the v0.2 changes in their own file and commits them on their feature branch (Vesanja: A2-1 · Egon: A2-4, A1-3 · Efe: A2-2, A2-3, diagram).
+- [x] Each EPA-IS-2 owner reviews the v0.2 changes in their own file and commits them on their feature branch (Vesanja: A2-1 · Egon: A2-4, A1-3 · Efe: A2-2, A2-3, diagram).
 - [ ] Create the tag `sprint-2-review` before the Week 8 lesson; `sprint-1-review` was never created.
 - [ ] Epic 3 is drafted early; update it after the Week 9–11 lessons (attacks, evidence, response).
 
